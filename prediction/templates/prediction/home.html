@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>داشبورد هوشمند تحلیل بازار طلا و سکه</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #101a19;
+            --surface: #192725;
+            --surface-light: #20322e;
+            --gold: #d6b66c;
+            --green: #55c59a;
+            --red: #ed7777;
+            --text: #f2f4ef;
+            --muted: #91a29b;
+            --border: rgba(255,255,255,0.07);
+        }
+
+        body {
+            margin: 0;
+            padding: 35px 20px;
+            font-family: Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top right, #243a32 0, transparent 35%),
+                var(--background);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        /* Header */
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #d6b66c, #90733d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 25px;
+            color: #17231f;
+        }
+
+        header h1 {
+            font-size: 22px;
+            margin: 0 0 9px;
+            color: var(--text);
+        }
+
+        header p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .live-label {
+            border: 1px solid rgba(85,197,154,0.3);
+            color: var(--green);
+            background: rgba(85,197,154,0.08);
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+        }
+
+        .live-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: var(--green);
+            border-radius: 50%;
+            margin-left: 7px;
+        }
+
+        /* Welcome */
+
+        .welcome {
+            background: linear-gradient(120deg, #263e34, #1b2b28);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 35px;
+        }
+
+        .welcome h2 {
+            margin: 0 0 12px;
+            font-size: 19px;
+            color: var(--gold);
+        }
+
+        .welcome p {
+            margin: 0;
+            color: #c1cec6;
+            font-size: 13px;
+            line-height: 2.2;
+        }
+
+        /* Section */
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            font-size: 18px;
+            margin: 35px 0 18px;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 22px;
+            background: var(--gold);
+            border-radius: 5px;
+        }
+
+        /* Cards */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #1d302b, #192623);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(214,182,108,0.35);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #b6c3bc;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: rgba(214,182,108,0.12);
+            color: var(--gold);
+            font-size: 18px;
+        }
+
+        .price {
+            font-size: 25px;
+            font-weight: bold;
+            color: var(--gold);
+            margin: 25px 0 9px;
+            direction: ltr;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .unit {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .trend {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .trend.up {
+            color: var(--green);
+            background: rgba(85,197,154,0.10);
+        }
+
+        .trend.down {
+            color: var(--red);
+            background: rgba(237,119,119,0.10);
+        }
+
+        .trend.neutral {
+            color: var(--muted);
+            background: rgba(255,255,255,0.06);
+        }
+
+        /* Volatility */
+
+        .volatility {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--text);
+            direction: ltr;
+            text-align: right;
+            margin: 25px 0 8px;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            background: rgba(214,182,108,0.12);
+            color: var(--gold);
+        }
+
+        /* Charts */
+
+        .chart-card {
+            background: linear-gradient(145deg, #1d302b, #192623);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .chart-header h3 {
+            margin: 0;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .chart-filter {
+            padding: 10px 13px;
+            background: #263a34;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            font-family: Tahoma, sans-serif;
+            font-size: 12px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .chart-filter option {
+            background: #20322e;
+        }
+
+        .chart-container {
+            height: 340px;
+            position: relative;
+        }
+
+        .chart-description {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 2.2;
+            margin: 18px 0 0;
+        }
+
+        /* AI Evaluation */
+
+        .evaluation-intro {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 2.2;
+            margin-bottom: 20px;
+        }
+
+        .evaluation-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background: #20322e;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 17px;
+        }
+
+        .metric-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .metric-card strong {
+            display: block;
+            color: var(--gold);
+            font-size: 17px;
+            direction: ltr;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .evaluation-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .evaluation-meta span {
+            background: rgba(85,197,154,0.08);
+            border: 1px solid rgba(85,197,154,0.15);
+            color: #a8d9c2;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 11px;
+        }
+
+        .evaluation-subtitle {
+            color: var(--gold);
+            font-size: 14px;
+            margin: 25px 0 15px;
+        }
+
+        /* Information */
+
+        .info-box {
+            background: rgba(214,182,108,0.08);
+            border: 1px solid rgba(214,182,108,0.18);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 30px;
+            color: #d5c49d;
+            font-size: 12px;
+            line-height: 2.3;
+        }
+
+        .date {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 2.5;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 45px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+            color: #71847b;
+            font-size: 11px;
+            line-height: 2.5;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 25px 14px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            /* نمایش معیارهای ارزیابی در دو ستون در موبایل */
+            .evaluation-metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .metric-card {
+                min-width: 0;
+                padding: 15px 12px;
+            }
+
+            .metric-card strong {
+                font-size: 14px;
+                white-space: nowrap;
+            }
+
+            header h1 {
+                font-size: 18px;
+            }
+
+            .price {
+                font-size: 23px;
+            }
+
+            .chart-container {
+                height: 270px;
+            }
+
+            .chart-card {
+                padding: 17px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <header>
+
+        <div class="brand">
+
+            <div class="brand-icon">◆</div>
+
+            <div>
+                <h1>سامانه هوشمند تحلیل بازار</h1>
+                <p>پیش‌بینی و بررسی روند قیمت طلا و سکه</p>
+            </div>
+
+        </div>
+
+        <div class="live-label">
+            <span class="live-dot"></span>
+            سامانه تحلیل و پیش‌بینی
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <!-- Welcome -->
+
+        <div class="welcome">
+
+            <h2>به داشبورد تحلیل بازار خوش آمدید</h2>
+
+            <p>
+                در این سامانه می‌توانید آخرین اطلاعات ثبت‌شده،
+                پیش‌بینی قیمت رکورد معاملاتی بعدی و وضعیت نوسانات
+                بازار طلا و سکه را مشاهده کنید.
+            </p>
+
+        </div>
+
+
+        <!-- Gold -->
+
+        <h2 class="section-title">تحلیل بازار طلا</h2>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <div class="card-top">
+                    <h3>آخرین قیمت ثبت‌شده طلا</h3>
+                    <div class="card-icon">Au</div>
+                </div>
+
+                <div class="price" id="goldActual">
+                    {{ last_actual_price }}
+                </div>
+
+                <span class="unit">ریال</span>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-top">
+                    <h3>پیش‌بینی قیمت طلا</h3>
+                    <div class="card-icon">↗</div>
+                </div>
+
+                <div class="price" id="goldPredicted">
+                    {{ predicted_price }}
+                </div>
+
+                <span class="unit">ریال</span>
+
+                <br>
+
+                <span class="trend" id="goldTrend">
+                    در حال بررسی...
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Coin -->
+
+        <h2 class="section-title">تحلیل بازار سکه</h2>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <div class="card-top">
+                    <h3>آخرین قیمت ثبت‌شده سکه</h3>
+                    <div class="card-icon">◈</div>
+                </div>
+
+                <div class="price" id="coinActual">
+                    {{ last_coin_price }}
+                </div>
+
+                <span class="unit">ریال</span>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-top">
+                    <h3>پیش‌بینی قیمت سکه</h3>
+                    <div class="card-icon">↗</div>
+                </div>
+
+                <div class="price" id="coinPredicted">
+                    {{ predicted_coin_price }}
+                </div>
+
+                <span class="unit">ریال</span>
+
+                <br>
+
+                <span class="trend" id="coinTrend">
+                    در حال بررسی...
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Volatility -->
+
+        <h2 class="section-title">وضعیت نوسانات بازار</h2>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <div class="card-top">
+                    <h3>نوسان هفت رکورد اخیر طلا</h3>
+                    <div class="card-icon">≈</div>
+                </div>
+
+                <div class="volatility">
+                    {{ gold_volatility }}%
+                </div>
+
+                <span class="unit">
+                    انحراف معیار درصد تغییر قیمت
+                </span>
+
+                <br>
+
+                <span class="status market-status">
+                    {{ gold_market_status }}
+                </span>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-top">
+                    <h3>نوسان هفت رکورد اخیر سکه</h3>
+                    <div class="card-icon">≈</div>
+                </div>
+
+                <div class="volatility">
+                    {{ coin_volatility }}%
+                </div>
+
+                <span class="unit">
+                    انحراف معیار درصد تغییر قیمت
+                </span>
+
+                <br>
+
+                <span class="status market-status">
+                    {{ coin_market_status }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Gold Chart -->
+
+        <h2 class="section-title">نمودار تغییرات قیمت طلا</h2>
+
+        <div class="chart-card">
+
+            <div class="chart-header">
+
+                <h3>روند تاریخی قیمت طلا</h3>
+
+                <select id="goldFilter"
+                        class="chart-filter"
+                        onchange="updateChart('gold')">
+
+                    <option value="30">۳۰ رکورد اخیر</option>
+                    <option value="90">۹۰ رکورد اخیر</option>
+                    <option value="180">۱۸۰ رکورد اخیر</option>
+                    <option value="all">تمام اطلاعات</option>
+
+                </select>
+
+            </div>
+
+            <div class="chart-container">
+                <canvas id="goldChart"></canvas>
+            </div>
+
+            <p class="chart-description">
+                نمودار قیمت‌های واقعی ثبت‌شده طلا.
+                برای مشاهده قیمت و تاریخ، نشانگر را روی نمودار قرار دهید.
+            </p>
+
+        </div>
+
+
+        <!-- Coin Chart -->
+
+        <h2 class="section-title">نمودار تغییرات قیمت سکه</h2>
+
+        <div class="chart-card">
+
+            <div class="chart-header">
+
+                <h3>روند تاریخی قیمت سکه</h3>
+
+                <select id="coinFilter"
+                        class="chart-filter"
+                        onchange="updateChart('coin')">
+
+                    <option value="30">۳۰ رکورد اخیر</option>
+                    <option value="90">۹۰ رکورد اخیر</option>
+                    <option value="180">۱۸۰ رکورد اخیر</option>
+                    <option value="all">تمام اطلاعات</option>
+
+                </select>
+
+            </div>
+
+            <div class="chart-container">
+                <canvas id="coinChart"></canvas>
+            </div>
+
+            <p class="chart-description">
+                نمودار قیمت‌های واقعی ثبت‌شده سکه.
+                برای مشاهده قیمت و تاریخ، نشانگر را روی نمودار قرار دهید.
+            </p>
+
+        </div>
+
+
+        <!-- AI Evaluation -->
+
+        <h2 class="section-title">ارزیابی عملکرد هوش مصنوعی</h2>
+
+        <p class="evaluation-intro">
+            در این بخش عملکرد مدل یادگیری ماشین با استفاده از داده‌های
+            ارزیابی تاریخی بررسی می‌شود. نمودارها قیمت واقعی، پیش‌بینی
+            مدل و پیش‌بینی مدل مبنا را با یکدیگر مقایسه می‌کنند.
+            این ارزیابی بر اساس پیش‌بینی‌های خارج از داده‌های آموزش انجام شده است.
+        </p>
+
+        <!-- Gold Evaluation -->
+
+        <div class="chart-card">
+
+            <div class="chart-header">
+                <h3>ارزیابی مدل پیش‌بینی طلا</h3>
+
+                <select id="goldEvaluationFilter"
+                        class="chart-filter"
+                        onchange="updateEvaluationChart('gold')">
+                    <option value="30">۳۰ رکورد اخیر</option>
+                    <option value="90">۹۰ رکورد اخیر</option>
+                    <option value="180">۱۸۰ رکورد اخیر</option>
+                    <option value="all">تمام اطلاعات</option>
+                </select>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="goldEvaluationChart"></canvas>
+            </div>
+
+            <h3 class="evaluation-subtitle">معیارهای عملکرد مدل طلا</h3>
+
+            <div class="evaluation-metrics">
+                <div class="metric-card">
+                    <span>MAE - میانگین خطای مطلق</span>
+                    <strong>{{ gold_model_metrics.mae }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>RMSE - ریشه میانگین مربع خطا</span>
+                    <strong>{{ gold_model_metrics.rmse }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>MAPE - میانگین خطای درصدی</span>
+                    <strong>{{ gold_model_metrics.mape }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>R² - ضریب تعیین</span>
+                    <strong>{{ gold_model_metrics.r2 }}</strong>
+                </div>
+            </div>
+
+            <h3 class="evaluation-subtitle">عملکرد مدل مبنا</h3>
+
+            <div class="evaluation-metrics">
+                <div class="metric-card">
+                    <span>MAE</span>
+                    <strong>{{ gold_baseline_metrics.mae }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>RMSE</span>
+                    <strong>{{ gold_baseline_metrics.rmse }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>MAPE</span>
+                    <strong>{{ gold_baseline_metrics.mape }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>R²</span>
+                    <strong>{{ gold_baseline_metrics.r2 }}</strong>
+                </div>
+            </div>
+
+            <div class="evaluation-meta">
+                <span>تعداد رکوردهای ارزیابی‌شده: {{ gold_evaluation_count }}</span>
+                <span>شروع ارزیابی: {{ gold_evaluation_first_date|date:"Y/m/d" }}</span>
+                <span>پایان ارزیابی: {{ gold_evaluation_last_date|date:"Y/m/d" }}</span>
+            </div>
+
+        </div>
+
+        <!-- Coin Evaluation -->
+
+        <div class="chart-card">
+
+            <div class="chart-header">
+                <h3>ارزیابی مدل پیش‌بینی سکه</h3>
+
+                <select id="coinEvaluationFilter"
+                        class="chart-filter"
+                        onchange="updateEvaluationChart('coin')">
+                    <option value="30">۳۰ رکورد اخیر</option>
+                    <option value="90">۹۰ رکورد اخیر</option>
+                    <option value="180">۱۸۰ رکورد اخیر</option>
+                    <option value="all">تمام اطلاعات</option>
+                </select>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="coinEvaluationChart"></canvas>
+            </div>
+
+            <h3 class="evaluation-subtitle">معیارهای عملکرد مدل سکه</h3>
+
+            <div class="evaluation-metrics">
+                <div class="metric-card">
+                    <span>MAE - میانگین خطای مطلق</span>
+                    <strong>{{ coin_model_metrics.mae }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>RMSE - ریشه میانگین مربع خطا</span>
+                    <strong>{{ coin_model_metrics.rmse }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>MAPE - میانگین خطای درصدی</span>
+                    <strong>{{ coin_model_metrics.mape }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>R² - ضریب تعیین</span>
+                    <strong>{{ coin_model_metrics.r2 }}</strong>
+                </div>
+            </div>
+
+            <h3 class="evaluation-subtitle">عملکرد مدل مبنا</h3>
+
+            <div class="evaluation-metrics">
+                <div class="metric-card">
+                    <span>MAE</span>
+                    <strong>{{ coin_baseline_metrics.mae }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>RMSE</span>
+                    <strong>{{ coin_baseline_metrics.rmse }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>MAPE</span>
+                    <strong>{{ coin_baseline_metrics.mape }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>R²</span>
+                    <strong>{{ coin_baseline_metrics.r2 }}</strong>
+                </div>
+            </div>
+
+            <div class="evaluation-meta">
+                <span>تعداد رکوردهای ارزیابی‌شده: {{ coin_evaluation_count }}</span>
+                <span>شروع ارزیابی: {{ coin_evaluation_first_date|date:"Y/m/d" }}</span>
+                <span>پایان ارزیابی: {{ coin_evaluation_last_date|date:"Y/m/d" }}</span>
+            </div>
+
+        </div>
+
+        <!-- Information -->
+
+        <div class="info-box">
+
+            نکته مهم:
+
+            <br>
+
+            نمودارها قیمت‌های واقعی موجود در مجموعه داده را نمایش می‌دهند.
+            قیمت پیش‌بینی‌شده مربوط به رکورد معاملاتی بعدی است.
+            جهت نمایش‌داده‌شده صرفاً مقایسه پیش‌بینی مدل با آخرین قیمت ثبت‌شده
+            است و تضمینی برای حرکت آینده بازار محسوب نمی‌شود.
+
+        </div>
+
+
+        <!-- Dates -->
+
+        <div class="date">
+
+            آخرین تاریخ داده‌های طلا:
+            {{ last_date|date:"Y/m/d" }}
+
+            <br>
+
+            آخرین تاریخ داده‌های سکه:
+            {{ coin_last_date|date:"Y/m/d" }}
+
+        </div>
+
+    </main>
+
+
+    <footer>
+
+        سامانه هوشمند تحلیل و پیش‌بینی قیمت طلا و سکه
+
+        <br>
+
+        طراحی‌شده با استفاده از یادگیری ماشین و تحلیل داده
+
+        <br>
+
+        این سامانه با اهداف آموزشی و پژوهشی توسعه یافته است.
+
+    </footer>
+
+</div>
+
+
+<!-- Django Chart Data -->
+
+{{ gold_chart_data|json_script:"gold-chart-data" }}
+{{ coin_chart_data|json_script:"coin-chart-data" }}
+{{ gold_evaluation_chart|json_script:"gold-evaluation-data" }}
+{{ coin_evaluation_chart|json_script:"coin-evaluation-data" }}
+
+
+<script>
+
+    // دریافت داده‌ها
+
+    const goldData = JSON.parse(
+        document.getElementById('gold-chart-data').textContent
+    );
+
+    const coinData = JSON.parse(
+        document.getElementById('coin-chart-data').textContent
+    );
+
+
+    // تبدیل وضعیت بازار به فارسی
+
+    document.querySelectorAll('.market-status').forEach(function(element) {
+
+        const status = element.textContent.trim();
+
+        const translations = {
+            'Low': 'نوسان کم',
+            'Medium': 'نوسان متوسط',
+            'High': 'نوسان زیاد',
+            'Insufficient Data': 'اطلاعات ناکافی'
+        };
+
+        element.textContent = translations[status] || status;
+
+    });
+
+
+    // بررسی جهت تغییر قیمت پیش‌بینی‌شده
+
+    function showTrend(actualId, predictedId, trendId) {
+
+        const actual = Number(
+            document.getElementById(actualId).textContent.replace(/,/g, '').trim()
+        );
+
+        const predicted = Number(
+            document.getElementById(predictedId).textContent.replace(/,/g, '').trim()
+        );
+
+        const element = document.getElementById(trendId);
+
+        if (!Number.isFinite(actual) || !Number.isFinite(predicted)) {
+            element.textContent = 'اطلاعات نامعتبر';
+            element.className = 'trend neutral';
+            return;
+        }
+
+        const difference = predicted - actual;
+
+        const percentage = actual !== 0
+            ? Math.abs(difference / actual * 100)
+            : 0;
+
+        if (difference > 0) {
+
+            element.textContent =
+                '↑ افزایش احتمالی ' + percentage.toFixed(2) + '٪';
+
+            element.className = 'trend up';
+
+        } else if (difference < 0) {
+
+            element.textContent =
+                '↓ کاهش احتمالی ' + percentage.toFixed(2) + '٪';
+
+            element.className = 'trend down';
+
+        } else {
+
+            element.textContent = 'بدون تغییر';
+
+            element.className = 'trend neutral';
+
+        }
+
+    }
+
+
+    showTrend('goldActual', 'goldPredicted', 'goldTrend');
+
+    showTrend('coinActual', 'coinPredicted', 'coinTrend');
+
+
+    // نمودارها
+
+    const charts = {};
+
+
+    function createChart(name, data, color, canvasId) {
+
+        const ctx = document.getElementById(canvasId);
+
+        const gradient = ctx.getContext('2d').createLinearGradient(
+            0, 0, 0, 350
+        );
+
+        gradient.addColorStop(0, color + '45');
+        gradient.addColorStop(1, color + '00');
+
+
+        const chart = new Chart(ctx, {
+
+            type: 'line',
+
+            data: {
+
+                labels: data.labels,
+
+                datasets: [{
+
+                    label: 'قیمت واقعی (ریال)',
+
+                    data: data.prices,
+
+                    borderColor: color,
+
+                    backgroundColor: gradient,
+
+                    borderWidth: 2.5,
+
+                    fill: true,
+
+                    tension: 0.35,
+
+                    pointRadius: 0,
+
+                    pointHoverRadius: 6,
+
+                    pointHoverBackgroundColor: color,
+
+                    pointHoverBorderColor: '#ffffff',
+
+                    pointHoverBorderWidth: 2
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                animation: {
+                    duration: 1800,
+                    easing: 'easeInOutQuart'
+                },
+
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        labels: {
+                            color: '#b9c9c0',
+
+                            font: {
+                                family: 'Tahoma',
+                                size: 11
+                            }
+                        }
+
+                    },
+
+                    tooltip: {
+
+                        rtl: true,
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return 'قیمت: ' +
+                                    Math.round(context.parsed.y)
+                                    .toLocaleString('en-US') +
+                                    ' ریال';
+
+                            },
+
+                            title: function(items) {
+
+                                return 'تاریخ: ' + items[0].label;
+
+                            }
+
+                        },
+
+                        titleFont: {
+                            family: 'Tahoma'
+                        },
+
+                        bodyFont: {
+                            family: 'Tahoma'
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        grid: {
+                            color: 'rgba(255,255,255,0.04)'
+                        },
+
+                        ticks: {
+
+                            color: '#91a29b',
+
+                            maxTicksLimit: 8,
+
+                            font: {
+                                family: 'Tahoma',
+                                size: 10
+                            }
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text: 'تاریخ',
+
+                            color: '#91a29b',
+
+                            font: {
+                                family: 'Tahoma'
+                            }
+
+                        }
+
+                    },
+
+                    y: {
+
+                        beginAtZero: false,
+
+                        grid: {
+                            color: 'rgba(255,255,255,0.05)'
+                        },
+
+                        ticks: {
+
+                            color: '#91a29b',
+
+                            callback: function(value) {
+
+                                return Number(value).toLocaleString('en-US');
+
+                            },
+
+                            font: {
+                                family: 'Tahoma',
+                                size: 10
+                            }
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text: 'قیمت (ریال)',
+
+                            color: '#91a29b',
+
+                            font: {
+                                family: 'Tahoma'
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        charts[name] = {
+            chart: chart,
+            data: data
+        };
+
+
+        updateChart(name, true);
+
+    }
+
+
+    // تغییر بازه زمانی
+
+    function updateChart(name, initial = false) {
+
+        const info = charts[name];
+
+        if (!info) return;
+
+        const filter = document.getElementById(name + 'Filter');
+
+        const chart = info.chart;
+
+        const data = info.data;
+
+        let labels = data.labels;
+
+        let prices = data.prices;
+
+        if (filter.value !== 'all') {
+
+            const count = Number(filter.value);
+
+            labels = labels.slice(-count);
+
+            prices = prices.slice(-count);
+
+        }
+
+        chart.data.labels = labels;
+
+        chart.data.datasets[0].data = prices;
+
+        chart.update(initial ? 'active' : 'default');
+
+    }
+
+
+    // رسم نمودار طلا
+
+    createChart(
+        'gold',
+        goldData,
+        '#d6b66c',
+        'goldChart'
+    );
+
+
+    // رسم نمودار سکه
+
+    createChart(
+        'coin',
+        coinData,
+        '#55c59a',
+        'coinChart'
+    );
+
+
+    // =====================================
+    // AI Evaluation Charts
+    // =====================================
+
+    const goldEvaluationData = JSON.parse(
+        document.getElementById('gold-evaluation-data').textContent
+    );
+
+    const coinEvaluationData = JSON.parse(
+        document.getElementById('coin-evaluation-data').textContent
+    );
+
+    const evaluationCharts = {};
+
+    function createEvaluationChart(name, data, canvasId) {
+
+        const ctx = document.getElementById(canvasId);
+
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [
+                    {
+                        label: 'قیمت واقعی',
+                        data: data.actual,
+                        borderColor: '#d6b66c',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2.5,
+                        pointRadius: 0,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'پیش‌بینی هوش مصنوعی',
+                        data: data.predicted,
+                        borderColor: '#55c59a',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'مدل مبنا',
+                        data: data.baseline,
+                        borderColor: '#ed7777',
+                        backgroundColor: 'transparent',
+                        borderWidth: 1.8,
+                        pointRadius: 0,
+                        borderDash: [6, 5],
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1600,
+                    easing: 'easeInOutQuart'
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#b9c9c0',
+                            font: {
+                                family: 'Tahoma',
+                                size: 11
+                            }
+                        }
+                    },
+                    tooltip: {
+                        rtl: true,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' +
+                                    Number(context.parsed.y)
+                                        .toLocaleString('en-US') + ' ریال';
+                            },
+                            title: function(items) {
+                                return 'تاریخ: ' + items[0].label;
+                            }
+                        },
+                        titleFont: { family: 'Tahoma' },
+                        bodyFont: { family: 'Tahoma' }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.04)' },
+                        ticks: {
+                            color: '#91a29b',
+                            maxTicksLimit: 8,
+                            font: { family: 'Tahoma' }
+                        },
+                        title: {
+                            display: true,
+                            text: 'تاریخ',
+                            color: '#91a29b',
+                            font: { family: 'Tahoma' }
+                        }
+                    },
+                    y: {
+                        beginAtZero: false,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: {
+                            color: '#91a29b',
+                            callback: function(value) {
+                                return Number(value).toLocaleString('en-US');
+                            },
+                            font: { family: 'Tahoma' }
+                        },
+                        title: {
+                            display: true,
+                            text: 'قیمت (ریال)',
+                            color: '#91a29b',
+                            font: { family: 'Tahoma' }
+                        }
+                    }
+                }
+            }
+        });
+
+        evaluationCharts[name] = {
+            chart: chart,
+            data: data
+        };
+
+        updateEvaluationChart(name, true);
+    }
+
+    function updateEvaluationChart(name, initial = false) {
+
+        const info = evaluationCharts[name];
+        if (!info) return;
+
+        const filter = document.getElementById(
+            name + 'EvaluationFilter'
+        );
+
+        const count = filter.value === 'all'
+            ? info.data.labels.length
+            : Number(filter.value);
+
+        const start = Math.max(0, info.data.labels.length - count);
+
+        info.chart.data.labels = info.data.labels.slice(start);
+        info.chart.data.datasets[0].data = info.data.actual.slice(start);
+        info.chart.data.datasets[1].data = info.data.predicted.slice(start);
+        info.chart.data.datasets[2].data = info.data.baseline.slice(start);
+
+        info.chart.update(initial ? 'active' : 'default');
+    }
+
+    createEvaluationChart(
+        'gold',
+        goldEvaluationData,
+        'goldEvaluationChart'
+    );
+
+    createEvaluationChart(
+        'coin',
+        coinEvaluationData,
+        'coinEvaluationChart'
+    );
+
+</script>
+
+</body>
+</html>
